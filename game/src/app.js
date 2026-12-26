@@ -64,6 +64,68 @@ function loadDuel(botAId, botBId, seed, initialStep = 1) {
   renderDeveloperExport();
 }
 
+function renderScoreChart(duel, currentStep) {
+  const el = document.getElementById('arena-score-chart');
+  if (!el) return;
+  const turns = allTurns(duel);
+  const w = 1160;
+  const h = 68;
+  const ptsA = [];
+  const ptsB = [];
+  let maxScore = 10;
+  for (let i = 0; i < turns.length; i++) {
+    const t = turns[i];
+    const sA = t.leg === 1 ? t.seat1ScoreAfter : duel.totals.leg1A + t.seat2ScoreAfter;
+    const sB = t.leg === 1 ? t.seat2ScoreAfter : duel.totals.leg1B + t.seat1ScoreAfter;
+    if (sA > maxScore) maxScore = sA;
+    if (sB > maxScore) maxScore = sB;
+    ptsA.push(sA);
+    ptsB.push(sB);
+  }
+  const toX = (idx) => Math.round((idx / (turns.length - 1)) * (w - 20) + 10);
+  const toY = (val) => Math.round(h - 10 - (val / maxScore) * (h - 20));
+  const polyA = ptsA.slice(0, currentStep).map((v, i) => `${toX(i)},${toY(v)}`).join(' ');
+  const polyB = ptsB.slice(0, currentStep).map((v, i) => `${toX(i)},${toY(v)}`).join(' ');
+  const curX = toX(currentStep - 1);
+  const midX = toX(29);
+
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" aria-label="Cumulative Score Chart">
+    <line x1="${midX}" y1="4" x2="${midX}" y2="${h - 4}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <text x="${midX + 6}" y="14" fill="#94a3b8" font-size="11" font-weight="700">Leg 2 (Seats Swapped)</text>
+    <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${polyA}"/>
+    <polyline fill="none" stroke="#f59e0b" stroke-width="3" points="${polyB}"/>
+    <line x1="${curX}" y1="4" x2="${curX}" y2="${h - 4}" stroke="#e2e8f0" stroke-width="1.5" opacity="0.65"/>
+    <circle cx="${curX}" cy="${toY(ptsA[currentStep - 1])}" r="4.5" fill="#38bdf8"/>
+    <circle cx="${curX}" cy="${toY(ptsB[currentStep - 1])}" r="4.5" fill="#f59e0b"/>
+  </svg>`;
+}
+
+function renderBidScale(turn, names) {
+  const el = document.getElementById('replay-bid-scale');
+  if (!el) return;
+  const w = 1140;
+  const h = 44;
+  const maxVal = Math.max(28, turn.ceiling + 2);
+  const xOf = (v) => Math.round(30 + (v / maxVal) * (w - 60));
+  const costX = xOf(turn.cost);
+  const ceilX = xOf(turn.ceiling);
+  const s1Pin = turn.seat1Bid !== null
+    ? `<circle cx="${xOf(turn.seat1Bid)}" cy="22" r="7" fill="#38bdf8"/><text x="${xOf(turn.seat1Bid)}" y="11" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">${names[turn.seat1BotId]}: ${turn.seat1Bid}</text>`
+    : '';
+  const s2Pin = turn.seat2Bid !== null
+    ? `<circle cx="${xOf(turn.seat2Bid)}" cy="22" r="7" fill="#f59e0b"/><text x="${xOf(turn.seat2Bid)}" y="41" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">${names[turn.seat2BotId]}: ${turn.seat2Bid}</text>`
+    : '';
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" aria-label="Bid Range Scale">
+    <line x1="30" y1="22" x2="${w - 30}" y2="22" stroke="#263354" stroke-width="6" stroke-linecap="round"/>
+    <line x1="${costX}" y1="22" x2="${Math.max(costX, ceilX)}" y2="22" stroke="#22c55e" stroke-width="6" opacity="0.55"/>
+    <line x1="${costX}" y1="12" x2="${costX}" y2="32" stroke="#f43f5e" stroke-width="2.5"/>
+    <text x="${costX - 6}" y="40" text-anchor="end" fill="#f43f5e" font-size="11" font-weight="700">Cost ${turn.cost}</text>
+    <line x1="${ceilX}" y1="12" x2="${ceilX}" y2="32" stroke="#22c55e" stroke-width="2.5"/>
+    <text x="${ceilX + 6}" y="40" text-anchor="start" fill="#22c55e" font-size="11" font-weight="700">Ceil ${turn.ceiling}</text>
+    ${s1Pin}${s2Pin}
+  </svg>`;
+}
+
 function renderArena() {
   const duel = state.duel;
   const turns = allTurns(duel);
@@ -114,9 +176,11 @@ function renderArena() {
   document.getElementById('arena-leg1-score').textContent = `${leg1A} – ${leg1B}`;
   document.getElementById('arena-leg2-score').textContent = `${leg2A} – ${leg2B}`;
 
+  renderScoreChart(duel, state.arenaStep);
+
   const tbody = document.getElementById('arena-history-body');
   tbody.innerHTML = '';
-  const start = Math.max(0, state.arenaStep - 6);
+  const start = Math.max(0, state.arenaStep - 4);
   const recent = turns.slice(start, state.arenaStep).reverse();
   for (const t of recent) {
     const tr = document.createElement('tr');
@@ -144,6 +208,7 @@ function renderReplay() {
   document.getElementById('replay-slider').value = String(state.replayStep);
   document.getElementById('replay-step-pill').textContent = `Step ${turn.step} / 60 (Leg ${turn.leg} · Order ${turn.orderIndex})`;
   document.getElementById('replay-why-text').textContent = explainOrderOutcome(turn, names);
+  renderBidScale(turn, names);
   document.getElementById('replay-metrics').innerHTML = `
     <span>Size: <strong>${turn.size} u</strong></span>
     <span>Cost: <strong>${turn.cost} pts</strong></span>
@@ -337,6 +402,11 @@ function init() {
     state.replayStep = state.arenaStep;
     renderReplay();
     setScreen('replay');
+  });
+
+  document.getElementById('replay-export-btn').addEventListener('click', () => {
+    renderDeveloperExport();
+    setScreen('developer');
   });
 
   document.getElementById('replay-load-btn').addEventListener('click', () => {

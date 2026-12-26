@@ -120,10 +120,11 @@ body {
 
 .hero-big {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 50px;
+  font-size: 56px;
   font-weight: 900;
-  line-height: 1.05;
+  line-height: 1.02;
   color: #ffffff;
+  letter-spacing: 0.02em;
 }
 
 .hash-accent {
@@ -437,4 +438,44 @@ select, input[type="number"] {
   font-weight: 700;
   color: var(--green);
   margin-bottom: 8px;
+}
+
+.chart-wrap {
+  margin-bottom: 10px;
+  background: #0b1020;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.replay-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.replay-dev-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pill-badge {
+  background: #0b1020;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.bid-scale-wrap {
+  margin: 8px 0 10px;
+  background: #0b1020;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
 }

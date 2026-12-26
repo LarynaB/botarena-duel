@@ -126,9 +126,10 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h3>Recent Orders</h3>
+          <h3>Cumulative Score Curve &amp; Recent Orders</h3>
           <span class="muted">Lowest valid bid (&gt; cost, &le; ceiling, enough cap) wins · Equal bids go to Seat 1</span>
         </div>
+        <div class="chart-wrap" id="arena-score-chart"></div>
         <table class="data-table">
           <thead>
             <tr>
@@ -168,8 +169,17 @@
       </div>
 
       <div class="replay-detail-card">
-        <div class="replay-why-title">ORDER OUTCOME &amp; REASON</div>
-        <div class="replay-why-text" id="replay-why-text">—</div>
+        <div class="replay-top-row">
+          <div>
+            <div class="replay-why-title">ORDER OUTCOME &amp; REASON</div>
+            <div class="replay-why-text" id="replay-why-text">—</div>
+          </div>
+          <div class="replay-dev-pills">
+            <span class="pill-badge">Bot API: <code>decide(state)</code></span>
+            <button id="replay-export-btn" class="btn ghost">Export / Import JSON →</button>
+          </div>
+        </div>
+        <div class="bid-scale-wrap" id="replay-bid-scale"></div>
         <div class="replay-metrics" id="replay-metrics"></div>
       </div>
 

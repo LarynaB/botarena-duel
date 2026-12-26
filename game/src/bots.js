@@ -80,17 +80,17 @@ export const ZufallFixBot = createBot({
 export const TaktikV2Bot = createBot({
   id: 'taktik-v2',
   name: 'Taktik v2',
-  tagline: 'Tuned adaptive bot — filters low-yield large orders and undercuts late.',
+  tagline: 'Tuned adaptive bot — prioritizes high-margin orders early and secures late capacity.',
   decide(state) {
     if (state.remainingCapacity < state.size) return null;
     const minValid = state.cost + 1;
     if (minValid > state.ceiling) return null;
     const margin = state.ceiling - state.cost;
     const yieldPerUnit = margin / state.size;
-    if (state.size >= 4 && yieldPerUnit < 2.0 && state.remainingOrders > 8) return null;
+    if (yieldPerUnit < 2.2 && state.remainingOrders > 7) return null;
     const scarcity = state.remainingOrders / Math.max(1, state.remainingCapacity);
-    const ratio = state.remainingOrders <= 5 ? 0.22 : scarcity > 1.7 ? 0.52 : 0.35;
-    const bid = Math.floor(state.cost + Math.max(1, margin * ratio));
+    const ratio = state.remainingOrders <= 6 ? 0.45 : scarcity > 1.5 ? 0.68 : 0.58;
+    const bid = Math.round(state.cost + Math.max(1, margin * ratio));
     return Math.min(state.ceiling, Math.max(minValid, bid));
   },
 });
